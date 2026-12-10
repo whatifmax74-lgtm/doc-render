@@ -133,7 +133,7 @@ function arc(a, b, n = 24, bend = 0.25) {   // curved route between two lon/lat 
 }
 function MP(t, a, b, o) {
   const v = lerpView(o.v0, o.v1 || o.v0, ease(prog(t, a + (o.z0 || 0), o.z1 ? a + o.z1 : b)));
-  drawMap(v, { sea: o.sea, bright: o.bright });
+  drawMap(v, { sea: o.sea, bright: o.bright }); mapLook(t);
   for (const it of o.items || []) {
     if (t < it.at) continue;
     const r = prog(t, it.at, it.at + (it.f || 0.5)) * (it.until ? 1 - prog(t, it.until - 0.3, it.until) : 1);
@@ -199,6 +199,7 @@ function MP(t, a, b, o) {
     }
     else if (it.k === 'note') text(it.txt, 80, H - 60, { size: 22, spacing: 6, weight: 300, alpha: 0.75 * r, shadow: 6 });
   }
+  mapHUD(v, fadeIO(t, a + 0.3, b - 0.1));
   if (o.credit !== false) credit(o.credit || 'Satellite: Sentinel-2 cloudless by EOX (Copernicus Sentinel data 2016)', fadeIO(t, a + 0.2, b - 0.1) * 0.8);
   if (o.fx) o.fx(t, v);
   if (o.name) nameplate(o.name[0], o.name[1], o.name[2], t, o.name[3]);
@@ -634,5 +635,6 @@ window.render = function (t) {
   await document.fonts.load('600 40px Oswald'); await document.fonts.load('300 40px Oswald'); await document.fonts.load('500 40px Oswald'); await document.fonts.load('400 40px "Courier Prime"'); await document.fonts.load('400 20px Inter');
   build();
   window.SHOTS_N = SH.length; window.SH_T = SH.map(s => +(s[0] + Math.min(2.2, (s[3] - s[0]) * 0.6)).toFixed(2));
+  if (window.afterBuild) window.afterBuild();
   window.render(0); window.ready = true;
 })();

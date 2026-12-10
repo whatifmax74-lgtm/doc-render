@@ -3,7 +3,8 @@
 'use strict';
 const W = 1920, H = 1080;
 const cv = document.getElementById('c'); let ctx = cv.getContext('2d'); const ctx0 = ctx;
-const ACC = '#ff6a1a';                      // accent: warning orange
+const ACC = '#ff6a1a';
+const CAM = { s: 1, dx: 0, dy: 0 }; let T = 0;   // per-shot camera (sub-cuts, punches), global clock                      // accent: warning orange
 const VO = 1.0;                             // voice starts 1.0 s into the video
 const DUR = 55.0;
 
@@ -22,6 +23,7 @@ function load(name) { return new Promise(r => { const i = new Image(); i.onload 
 // cover-fit an image, zoom s around focus (fx, fy) in 0..1 image coords
 function photo(img, s, fx, fy, filter) {
   if (!img) return;
+  s *= CAM.s; fx = clamp(fx + CAM.dx); fy = clamp(fy + CAM.dy);
   const base = Math.max(W / img.width, H / img.height) * s;
   const dw = img.width * base, dh = img.height * base;
   let x = W / 2 - fx * dw, y = H / 2 - fy * dh;
@@ -84,7 +86,18 @@ function makeGrain() {
     gx.putImageData(d, 0, 0); GRAIN.push(g);
   }
 }
+const DUST = Array.from({ length: 46 }, (_, i) => [rnd(i + 1), rnd(i + 51), 0.6 + rnd(i + 99) * 2.2, rnd(i + 151)]);
 function grade(t) {
+  ctx.save();
+  for (const [x0, y0, r, sp] of DUST) {
+    const x = ((x0 + t * 0.006 * (0.4 + sp)) % 1) * W, y = ((y0 - t * 0.01 * (0.3 + sp) + 10) % 1) * H;
+    ctx.fillStyle = `rgba(255,248,235,${0.10 + 0.18 * sp})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  const lk = 0.5 + 0.5 * Math.sin(t * 0.23), lx = W * (0.15 + 0.7 * (0.5 + 0.5 * Math.sin(t * 0.11)));
+  ctx.globalCompositeOperation = 'screen';
+  const lg = ctx.createRadialGradient(lx, -80, 0, lx, -80, 900); lg.addColorStop(0, `rgba(255,150,70,${0.10 * lk})`); lg.addColorStop(1, 'rgba(255,150,70,0)');
+  ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
   const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 1.0);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.62)');
   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
@@ -126,9 +139,17 @@ function glow(x, y, r, a, pulse) {
   g.addColorStop(0, `rgba(255,70,40,${0.95 * a})`); g.addColorStop(0.35, `rgba(232,24,15,${0.6 * a})`); g.addColorStop(1, 'rgba(232,24,15,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); ctx.restore();
 }
+function ring(x, y, a, col) {   // expanding radar rings
+  for (let j = 0; j < 2; j++) {
+    const ph = (T * 0.7 + j * 0.5 + (x % 97) / 97) % 1;
+    ctx.save(); ctx.strokeStyle = `rgba(${col},${0.7 * a * (1 - ph)})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 14 + ph * 70, 0, 7); ctx.stroke(); ctx.restore();
+  }
+}
 function townDot(v, lon, lat, name, a) {
   if (a <= 0) return;
   const [x, y] = proj(v, lon, lat);
+  ring(x, y, a, '242,239,232');
   ctx.save(); ctx.globalAlpha = a;
   ctx.fillStyle = '#f2efe8'; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill();
   ctx.strokeStyle = 'rgba(242,239,232,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.stroke();
@@ -145,7 +166,8 @@ function parachute(x, y, s, a, sway) {
 }
 function marker(x, y, a, solid, txt) {
   if (a <= 0) return;
-  glow(x, y, solid ? 54 : 40, a * (solid ? 1 : 0.7));
+  glow(x, y, solid ? 54 : 40, a * (solid ? 1 : 0.7), T * 0.8);
+  ring(x, y, a, '255,90,60');
   ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.stroke();
   if (solid) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); }
@@ -157,7 +179,7 @@ function marker(x, y, a, solid, txt) {
 const PAL = [-1.797, 37.249];                       // Palomares
 const BOMBS = [[-1.806, 37.233, 'BOMB 1'], [-1.840, 37.252, 'BOMB 2'], [-1.815, 37.272, 'BOMB 3'], [-1.70, 37.215, 'BOMB 4']];   // approximate, illustrative
 const vWide = { lon: -2.0, lat: 37.3, span: 3.6 }, vNear = { lon: -1.77, lat: 37.235, span: 0.42 };
-const lerpView = (a, b, k) => ({ lon: lerp(a.lon, b.lon, k), lat: lerp(a.lat, b.lat, k), span: Math.exp(lerp(Math.log(a.span), Math.log(b.span), k)) });
+const lerpView = (a, b, k) => { const sp = Math.exp(lerp(Math.log(a.span), Math.log(b.span), k)), cs = Math.sqrt(CAM.s); return { lon: lerp(a.lon, b.lon, k) + CAM.dx * sp * 0.35, lat: lerp(a.lat, b.lat, k) - CAM.dy * sp * 0.2, span: sp / cs }; };
 
 // ---------- shots ----------
 // times are video seconds (voice word time + VO)
