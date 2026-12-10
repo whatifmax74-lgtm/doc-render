@@ -4,47 +4,192 @@
  "crf": 18,
  "w": 1920,
  "h": 1080,
- "note": "doc01 Palomares cold open sample",
+ "note": "doc01 Palomares full episode",
  "chunks": [
   [
    "doc01/index.html",
    0.0,
-   6.875
+   12.0
   ],
   [
    "doc01/index.html",
-   6.875,
-   13.75
+   12.0,
+   24.0
   ],
   [
    "doc01/index.html",
-   13.75,
-   20.625
+   24.0,
+   36.0
   ],
   [
    "doc01/index.html",
-   20.625,
-   27.5
+   36.0,
+   48.0
   ],
   [
    "doc01/index.html",
-   27.5,
-   34.375
+   48.0,
+   60.0
   ],
   [
    "doc01/index.html",
-   34.375,
-   41.25
+   60.0,
+   72.0
   ],
   [
    "doc01/index.html",
-   41.25,
-   48.125
+   72.0,
+   84.0
   ],
   [
    "doc01/index.html",
-   48.125,
-   55
+   84.0,
+   96.0
+  ],
+  [
+   "doc01/index.html",
+   96.0,
+   108.0
+  ],
+  [
+   "doc01/index.html",
+   108.0,
+   120.0
+  ],
+  [
+   "doc01/index.html",
+   120.0,
+   132.0
+  ],
+  [
+   "doc01/index.html",
+   132.0,
+   144.0
+  ],
+  [
+   "doc01/index.html",
+   144.0,
+   156.0
+  ],
+  [
+   "doc01/index.html",
+   156.0,
+   168.0
+  ],
+  [
+   "doc01/index.html",
+   168.0,
+   180.0
+  ],
+  [
+   "doc01/index.html",
+   180.0,
+   192.0
+  ],
+  [
+   "doc01/index.html",
+   192.0,
+   204.0
+  ],
+  [
+   "doc01/index.html",
+   204.0,
+   216.0
+  ],
+  [
+   "doc01/index.html",
+   216.0,
+   228.0
+  ],
+  [
+   "doc01/index.html",
+   228.0,
+   240.0
+  ],
+  [
+   "doc01/index.html",
+   240.0,
+   252.0
+  ],
+  [
+   "doc01/index.html",
+   252.0,
+   264.0
+  ],
+  [
+   "doc01/index.html",
+   264.0,
+   276.0
+  ],
+  [
+   "doc01/index.html",
+   276.0,
+   288.0
+  ],
+  [
+   "doc01/index.html",
+   288.0,
+   300.0
+  ],
+  [
+   "doc01/index.html",
+   300.0,
+   312.0
+  ],
+  [
+   "doc01/index.html",
+   312.0,
+   324.0
+  ],
+  [
+   "doc01/index.html",
+   324.0,
+   336.0
+  ],
+  [
+   "doc01/index.html",
+   336.0,
+   348.0
+  ],
+  [
+   "doc01/index.html",
+   348.0,
+   360.0
+  ],
+  [
+   "doc01/index.html",
+   360.0,
+   372.0
+  ],
+  [
+   "doc01/index.html",
+   372.0,
+   384.0
+  ],
+  [
+   "doc01/index.html",
+   384.0,
+   396.0
+  ],
+  [
+   "doc01/index.html",
+   396.0,
+   408.0
+  ],
+  [
+   "doc01/index.html",
+   408.0,
+   420.0
+  ],
+  [
+   "doc01/index.html",
+   420.0,
+   432.0
+  ],
+  [
+   "doc01/index.html",
+   432.0,
+   443.49
   ]
  ]
 }

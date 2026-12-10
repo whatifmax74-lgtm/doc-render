@@ -2,7 +2,7 @@
 // Contract with runner/render_chunk.py: window.ready = true once assets load; window.render(t) draws frame at t seconds.
 'use strict';
 const W = 1920, H = 1080;
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const cv = document.getElementById('c'); let ctx = cv.getContext('2d'); const ctx0 = ctx;
 const ACC = '#ff6a1a';                      // accent: warning orange
 const VO = 1.0;                             // voice starts 1.0 s into the video
 const DUR = 55.0;
@@ -97,26 +97,34 @@ function black(a) { if (a > 0) { ctx.fillStyle = `rgba(0,0,0,${clamp(a)})`; ctx.
 
 // ---------- map ----------
 // view: centre lon/lat, span = degrees of longitude across the frame
-function proj(v, lon, lat) {
-  const kx = W / v.span, ky = kx / Math.cos(v.lat * Math.PI / 180);
-  return [W / 2 + (lon - v.lon) * kx, H / 2 - (lat - v.lat) * ky];
+// Web Mercator; view = {lon, lat, span} with span = degrees of longitude across the frame
+const MX = lon => (lon + 180) / 360;
+const MY = lat => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; };
+function proj(v, lon, lat) { const k = W / (v.span / 360); return [W / 2 + (MX(lon) - MX(v.lon)) * k, H / 2 + (MY(lat) - MY(v.lat)) * k]; }
+const SAT_ORDER = ['atl', 'spain', 'wide', 'mid', 'near'];
+function drawSat(v, bright) {
+  ctx.fillStyle = '#05080b'; ctx.fillRect(0, 0, W, H);
+  const k = W / (v.span / 360), vx0 = MX(v.lon) - W / 2 / k, vx1 = MX(v.lon) + W / 2 / k, vy0 = MY(v.lat) - H / 2 / k, vy1 = MY(v.lat) + H / 2 / k;
+  const L = SAT_ORDER.map(n => ({ n, ...window.SAT[n] })).filter(l => IMG['sat_' + l.n] && l.x1 > vx0 && l.x0 < vx1 && l.y1 > vy0 && l.y0 < vy1);
+  let use = null;   // finest single layer that covers the whole view and is not shrunk to a fraction
+  for (let i = L.length - 1; i >= 0; i--) { const l = L[i], dens = l.w / (l.x1 - l.x0); if (l.x0 <= vx0 && l.x1 >= vx1 && l.y0 <= vy0 && l.y1 >= vy1 && k / dens >= 0.12) { use = [l]; break; } }
+  ctx.save(); ctx.filter = `saturate(0.8) contrast(1.08) brightness(${bright || 0.74})`;
+  for (const l of (use || L)) ctx.drawImage(IMG['sat_' + l.n], (l.x0 - MX(v.lon)) * k + W / 2, (l.y0 - MY(v.lat)) * k + H / 2, (l.x1 - l.x0) * k, (l.y1 - l.y0) * k);
+  ctx.restore();
 }
+function mapLab(s, x, y, o = {}) { text(s, x, y, { size: o.size || 30, spacing: o.spacing == null ? 8 : o.spacing, weight: o.weight || 500, align: o.align || 'center', alpha: o.alpha == null ? 1 : o.alpha, color: o.color || '#f4f1ea', shadow: 14 }); }
 function drawMap(v, o = {}) {
-  ctx.fillStyle = '#06090c'; ctx.fillRect(0, 0, W, H);
-  // faint graticule every 0.1 deg (or 1 deg when wide)
-  const step = v.span > 2 ? 1 : 0.1;
-  ctx.save(); ctx.strokeStyle = 'rgba(120,140,155,0.08)'; ctx.lineWidth = 1;
-  for (let lon = Math.floor((v.lon - v.span) / step) * step; lon < v.lon + v.span; lon += step) { const [x] = proj(v, lon, v.lat); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  for (let lat = Math.floor((v.lat - v.span) / step) * step; lat < v.lat + v.span; lat += step) { const [, y] = proj(v, v.lon, lat); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-  ctx.restore();
-  ctx.save();
-  ctx.beginPath();
-  for (const poly of window.COAST) { poly.forEach((p, i) => { const [x, y] = proj(v, p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); }
-  ctx.fillStyle = '#2b3136'; ctx.fill();
-  ctx.shadowColor = 'rgba(160,190,210,0.35)'; ctx.shadowBlur = 14;
-  ctx.strokeStyle = 'rgba(175,195,205,0.75)'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.restore();
-  if (o.sea) text('MEDITERRANEAN SEA', ...proj(v, o.sea[0], o.sea[1]), { size: 30, spacing: 10, weight: 300, alpha: 0.45 * (o.seaA == null ? 1 : o.seaA), align: 'center', color: '#a9bcc8' });
+  drawSat(v, o.bright);
+  if (o.sea) mapLab('MEDITERRANEAN SEA', ...proj(v, o.sea[0], o.sea[1]), { size: 28, spacing: 12, weight: 300, alpha: 0.75 * (o.seaA == null ? 1 : o.seaA), color: '#cfe0ea' });
+}
+// Lamplight-style red glow spot
+function glow(x, y, r, a, pulse) {
+  if (a <= 0) return;
+  const rr = r * (1 + (pulse ? 0.12 * Math.sin(pulse * 5) : 0));
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
+  g.addColorStop(0, `rgba(255,70,40,${0.95 * a})`); g.addColorStop(0.35, `rgba(232,24,15,${0.6 * a})`); g.addColorStop(1, 'rgba(232,24,15,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); ctx.restore();
 }
 function townDot(v, lon, lat, name, a) {
   if (a <= 0) return;
@@ -137,12 +145,12 @@ function parachute(x, y, s, a, sway) {
 }
 function marker(x, y, a, solid, txt) {
   if (a <= 0) return;
-  ctx.save(); ctx.globalAlpha = a;
-  ctx.strokeStyle = ACC; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(x, y, 18, 0, 7); ctx.stroke();
-  if (solid) { ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill(); }
+  glow(x, y, solid ? 54 : 40, a * (solid ? 1 : 0.7));
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.stroke();
+  if (solid) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); }
   ctx.restore();
-  if (txt) text(txt, x, y + 52, { size: 24, spacing: 3, align: 'center', alpha: a * 0.95, color: '#f2efe8' });
+  if (txt) text(txt, x, y + 50, { size: 24, spacing: 4, align: 'center', alpha: a, color: '#f4f1ea', shadow: 10 });
 }
 
 // ---------- scene data ----------
@@ -336,21 +344,3 @@ function shotTitle(t) {   // 49.8 - 55
   ctx.fillStyle = ACC; ctx.globalAlpha = a; ctx.fillRect(W / 2 - lw / 2, H / 2 + 22, lw, 3); ctx.globalAlpha = 1;
 }
 
-const SHOTS = [[0, 4.9, shotOpen], [4.6, 12.6, shotValley], [12.6, 17.2, shotRefuel], [17.2, 20.2, shotWreck], [20.2, 24.0, shotMapDrop],
-  [24.0, 32.2, shotBomb], [32.2, 38.0, shotFound], [38.0, 43.6, shotSearch], [43.6, 49.8, shotBoat], [49.8, 55.01, shotTitle]];
-
-window.render = function (t) {
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  // last matching shot wins (later shots fade in over earlier)
-  for (const [a, b, f] of SHOTS) if (t >= a && t < b) { ctx.save(); f(t); ctx.restore(); }
-  grade(t);
-  return 'canvas2d';
-};
-window.DUR = DUR;
-(async () => {
-  makeGrain();
-  await Promise.all(['valley.jpg', 'refuel.jpg', 'collision_recon.jpg', 'b28.jpg'].map(load));
-  await document.fonts.load('600 40px Oswald'); await document.fonts.load('300 40px Oswald'); await document.fonts.load('400 40px "Courier Prime"'); await document.fonts.load('400 20px Inter');
-  window.render(0); window.ready = true;
-})();
