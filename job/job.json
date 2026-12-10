@@ -1,0 +1,50 @@
+{
+ "page": "doc01/index.html",
+ "fps": 30,
+ "crf": 18,
+ "w": 1920,
+ "h": 1080,
+ "note": "doc01 Palomares cold open sample",
+ "chunks": [
+  [
+   "doc01/index.html",
+   0.0,
+   6.875
+  ],
+  [
+   "doc01/index.html",
+   6.875,
+   13.75
+  ],
+  [
+   "doc01/index.html",
+   13.75,
+   20.625
+  ],
+  [
+   "doc01/index.html",
+   20.625,
+   27.5
+  ],
+  [
+   "doc01/index.html",
+   27.5,
+   34.375
+  ],
+  [
+   "doc01/index.html",
+   34.375,
+   41.25
+  ],
+  [
+   "doc01/index.html",
+   41.25,
+   48.125
+  ],
+  [
+   "doc01/index.html",
+   48.125,
+   55
+  ]
+ ]
+}
