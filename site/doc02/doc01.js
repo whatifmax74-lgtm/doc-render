@@ -114,7 +114,7 @@ function black(a) { if (a > 0) { ctx.fillStyle = `rgba(0,0,0,${clamp(a)})`; ctx.
 const MX = lon => (lon + 180) / 360;
 const MY = lat => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; };
 function proj(v, lon, lat) { const k = W / (v.span / 360); return [W / 2 + (MX(lon) - MX(v.lon)) * k, H / 2 + (MY(lat) - MY(v.lat)) * k]; }
-const SAT_ORDER = ['atl', 'satl', 'scotia', 'ei', 'sg', 'stro'];
+const SAT_ORDER = ['atl', 'satl', 'wed', 'scotia', 'ei', 'sg', 'stro'];
 function drawSat(v, bright) {
   ctx.fillStyle = '#05080b'; ctx.fillRect(0, 0, W, H);
   const k = W / (v.span / 360), vx0 = MX(v.lon) - W / 2 / k, vx1 = MX(v.lon) + W / 2 / k, vy0 = MY(v.lat) - H / 2 / k, vy1 = MY(v.lat) + H / 2 / k;
