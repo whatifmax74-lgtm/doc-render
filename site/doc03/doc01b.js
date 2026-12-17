@@ -463,7 +463,7 @@ function headlines(t, a, b, o) {
     const sc = lerp(1.5, 1, easeOut(r)), x = W / 2 + (i - 1) * 300, y = H / 2 + (i % 2 ? 40 : -30), rot = (rnd(i + 11) - 0.5) * 0.18;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, r * 3);
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 40; ctx.drawImage(TEX.paper, -420, -300, 840, 600); ctx.restore();
-    text('THE DAILY NEWS · DECEMBER 1950', 0, -240, { size: 20, font: 'Courier Prime', weight: 400, spacing: 4, align: 'center', color: '#4a4034' });
+    text('LONDON · DECEMBER 1950', 0, -240, { size: 20, font: 'Courier Prime', weight: 400, spacing: 4, align: 'center', color: '#4a4034' });
     ctx.fillStyle = 'rgba(30,25,18,0.8)'; ctx.fillRect(-380, -220, 760, 3);
     const words = s.split(' '), lines = []; let cur = ''; for (const w of words) { if (tw(cur + ' ' + w, { size: 74, weight: 600 }) > 720 && cur) { lines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } lines.push(cur);
     lines.forEach((l, j) => text(l, 0, -130 + j * 84, { size: 74, weight: 600, align: 'center', color: '#1a1611' }));
@@ -589,7 +589,7 @@ function build() {
   const sy = at('scotland yard');
   S(sy - 0.2, headlines, { heads: [['STONE OF SCONE STOLEN FROM ABBEY', sy], ['SCOTLAND YARD ON THE HUNT', sy + 0.9]] });
   const en = at('and end four');
-  S(en - 0.3, PH, ph('arb_nave', { s1: 1.12, fy0: 0.55, filter: 'saturate(0.55) brightness(0.8)', labels: [['ARBROATH ABBEY · APRIL 1951', at('four months') + 0.2, 80, H - 170, 0, 28]],
+  S(en - 0.3, PH, ph('arb_nave', { s1: 1.12, fy0: 0.55, filter: 'saturate(0.55) brightness(0.8)', labels: [['ARBROATH ABBEY · TODAY', at('four months') + 0.2, 80, H - 170, 0, 28]],
     fx: (t) => { const r = prog(t, at('scottish flag') - 0.2, at('scottish flag') + 0.6); if (r > 0) saltire(W - 330, 150, 1, r); } }));
   S(at('scottish flag') + 1.3, titleCard, { xf: false });
 
@@ -724,7 +724,7 @@ function build() {
   const cu = at('said they did it', g[8]) - 0.4;
   S(cu - 0.2, PH, ph('arb_choir', { dark: 0.3, fx: (t) => { black(0.5 * prog(t, cu, cu + 0.5)); typeText('"THEY CARRIED THE STONE IN A REVERENT MANNER,', cu + 0.4, t, W / 2, H / 2 - 40, { size: 46, align: 'center', cps: 0.03 }); typeText('THEIR HEADS WERE UNCOVERED."', at('heads uncovered', g[8]) - 0.6, t, W / 2, H / 2 + 30, { size: 46, align: 'center', cps: 0.03 }); text('CUSTODIAN JAMES WISHART · MANCHESTER GUARDIAN, 12 APRIL 1951', W / 2, H / 2 + 110, { size: 24, spacing: 6, weight: 400, align: 'center', alpha: prog(t, at('heads uncovered', g[8]) + 0.6, at('heads uncovered', g[8]) + 1.2), color: ACC, shadow: 8 }); } }));
   const lt = at('on top was', g[8]);
-  S(lt - 0.2, docCard, { head: 'UNTO HIS MAJESTY KING GEORGE VI', headSize: 38, sub: 'LEFT ON THE STONE, UNSIGNED', lines: [['"...THEY, AS LOYAL SUBJECTS, HAVE INTENDED', lt + 0.8, 30], ['NO INDIGNITY OR INJURY TO HIS MAJESTY..."', at('no harm', g[8]) - 0.6, 30]], credit: 'Words: letter as printed in the Manchester Guardian, 12 April 1951' });
+  S(lt - 0.2, docCard, { head: 'A LETTER TO KING GEORGE VI', headSize: 40, sub: 'LEFT ON THE STONE, UNSIGNED', lines: [['THEY "INTENDED NO INDIGNITY', lt + 0.8, 40], ['OR INJURY" TO THE KING', at('no harm', g[8]) - 0.6, 40]], credit: 'Words: as reported in the Manchester Guardian, 12 April 1951' });
   const tn = at('that night the', g[8]);
   S(tn - 0.2, PH, ph('forfar', { filter: NIGHT, labels: [['FORFAR · TODAY', tn + 0.4, 80, H - 170, 0, 28]], fx: (t) => typeText('A LOCKED POLICE CELL', at('locked police', g[8]), t, 80, 140, { size: 52 }) }));
   const nb = at('nobody was ever', g[8]);
