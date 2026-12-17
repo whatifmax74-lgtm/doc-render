@@ -415,9 +415,9 @@ function docCard(t, a, b, o) {
 }
 // pitch dark; a key glints on the floor
 function keysScene(t, a, b, o) {
-  black(1);
+  if (o.bgImg) photo(IMG[o.bgImg], lerp(1.05, 1.12, prog(t, a, b)), 0.5, 0.5, 'saturate(0.2) brightness(0.34) contrast(1.15)'); else black(1);
   ctx.save(); drift(t, a, b, 1.0, 1.08);
-  ctx.strokeStyle = 'rgba(90,100,120,0.25)'; ctx.lineWidth = 6;
+  ctx.strokeStyle = 'rgba(232,180,90,0.55)'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.moveTo(760, 900); ctx.lineTo(760, 330); ctx.quadraticCurveTo(960, 160, 1160, 330); ctx.lineTo(1160, 900); ctx.stroke();   // gothic door outline
   if (o.feel) for (let i = 0; i < 2; i++) { const k = prog(t, o.feel + i * 1.1, o.feel + i * 1.1 + 1.2); if (k > 0 && k < 1) { ctx.fillStyle = `rgba(20,24,30,${0.9})`; ctx.beginPath(); ctx.ellipse(lerp(600, 1250, i ? 1 - k : k), 905, 60, 18, 0, 0, 7); ctx.fill(); } }
   if (o.found && t > o.found) {
@@ -673,7 +673,12 @@ function build() {
   S(gend(5) + 0.4, card(6, 'THE KEYS', 'nave'), { xf: false });
   S(g[6] - 0.1, PH, ph('nave_railton', { filter: 'brightness(0.6) contrast(1.15)', labels: [['THE LARGER PIECE WAS STILL INSIDE', g[6] + 0.5, 80, H - 170, 0, 28]] }));
   const wb = at('ian walked back', g[6]);
-  S(wb - 0.2, keysScene, { cap: [['NO KEYS', at('fallen out', g[6]) - 0.6, H / 2 - 120, 90]], feel: at('pitch black', g[6]), found: at('stepping on', g[6]) + 0.2 });
+  S(wb - 0.2, PH, ph('anglia2', { fy0: 0.55, fy1: 0.5, filter: NIGHT, labels: [['A FORD ANGLIA, LIKE THEIR SECOND CAR', wb + 0.4, 80, H - 170, 0, 28]], fx: (t) => { typeText('THE CAR KEYS?', at('found the keys', g[6]), t, 80, 150, { size: 60 }); const r = prog(t, at('or gone', g[6]) + 0.1, at('or gone', g[6]) + 0.5); if (r > 0) text('GONE', W - 120, 230, { size: 150, weight: 700, align: 'right', alpha: r, color: '#ff3a2a', shadow: 24 }); } }));
+  const fo6 = at('they had fallen', g[6]);
+  S(fo6 - 0.2, keysScene, { bgImg: 'nave_railton.jpg', cap: [['NO KEYS', fo6 + 0.1, H / 2 - 120, 90], ['FALLEN OUT OF HIS COAT', at('his coat', g[6]), H / 2 + 260, 40]] });
+  const pb6 = at('pitch black', g[6]);
+  S(pb6 - 1.0, PH, ph('nave', { filter: 'saturate(0.2) brightness(0.3) contrast(1.2)', s1: 1.14, fx: (t) => typeText('BACK INTO THE PITCH-BLACK ABBEY', pb6 - 0.4, t, 80, 150, { size: 54 }) }));
+  S(at('felt a round', g[6]) - 0.3, keysScene, { bgImg: 'nave_railton.jpg', feel: at('felt a round', g[6]), found: at('stepping on', g[6]) + 0.2, cap: [['FOUND: BY THE DOOR', at('stepping on', g[6]) + 0.6, H / 2 - 120, 70]] });
   S(at('alone he heaved', g[6]) - 0.2, MP, { v0: vLonN, v1: vLonW, bright: 0.8, items: [
     { k: 'glow', lon: ABBEY[0], lat: ABBEY[1], r: 50, at: at('alone he heaved', g[6]), txt: 'ABBEY' },
     { k: 'line', pts: [ABBEY, [-0.118, 51.494], [-0.1, 51.489], OKR, [-0.05, 51.475]], at: at('drove off', g[6]), dur: 3.0, ship: 1 },
@@ -762,7 +767,7 @@ function drawShot(i, t) { const [a, fn, o, b] = SH[i]; ctx.save(); fn(t, a, b, o
 window.render = function (t) { ctx = ctx0; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); return 'base'; };   // replaced by doc01c.js
 (async () => {
   makeGrain();
-  const files = ["abbey_night2.jpg", "abbey_north.jpg", "anglia.jpg", "arb_choir.jpg", "arb_nave.jpg", "arb_west.jpg", "chair_1911.jpg", "chair_engr.jpg", "chair_geo.jpg", "chair_photo.jpg", "coldstream.jpg", "coron1937.jpg", "declaration.jpg", "edin_castle.jpg", "edward1.jpg", "forfar.jpg", "glasgow_uni.jpg", "mitchell.jpg", "moot_chapel.jpg", "nave.jpg", "nave_railton.jpg", "perth_stone.jpg", "poets1.jpg", "poets2.jpg", "rochester.jpg", "scone_replica.jpg"];
+  const files = ["abbey_night2.jpg", "abbey_north.jpg", "anglia.jpg", "anglia2.jpg", "arb_choir.jpg", "arb_nave.jpg", "arb_west.jpg", "chair_1911.jpg", "chair_engr.jpg", "chair_geo.jpg", "chair_photo.jpg", "coldstream.jpg", "coron1937.jpg", "declaration.jpg", "edin_castle.jpg", "edward1.jpg", "forfar.jpg", "glasgow_uni.jpg", "mitchell.jpg", "moot_chapel.jpg", "nave.jpg", "nave_railton.jpg", "perth_stone.jpg", "poets1.jpg", "poets2.jpg", "rochester.jpg", "scone_replica.jpg"];
   await Promise.all(files.map(load));
   await Promise.all(Object.keys(window.SAT).map(n => new Promise(r => { const i = new Image(); i.onload = () => { IMG['sat_' + n] = i; r(); }; i.onerror = () => { console.error('sat ' + n); r(); }; i.src = 'img/' + window.SAT[n].img; })));
   await document.fonts.load('600 40px Oswald'); await document.fonts.load('300 40px Oswald'); await document.fonts.load('500 40px Oswald'); await document.fonts.load('400 40px "Courier Prime"'); await document.fonts.load('400 20px Inter');
